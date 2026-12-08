@@ -1,0 +1,142 @@
+{
+  "version": "1.0.0-fixture",
+  "status": "validated",
+  "validatedAt": "2026-12-08T00:00:00.000Z",
+  "engine": {
+    "name": "fixture-engine",
+    "revision": "test",
+    "checksPassed": true
+  },
+  "sector": {
+    "id": "illustrative-uk-sector",
+    "label": "Illustrative UK sector (fixture)",
+    "description": "Fixture data for lookup tests only. Not served publicly."
+  },
+  "units": {
+    "currency": "GBP",
+    "currencySymbol": "£",
+    "positionsLabel": "gross positions",
+    "periodLabel": "annual"
+  },
+  "assumptions": {
+    "synthetic": true,
+    "headline": "Synthetic assumptions",
+    "items": ["Fixture only"]
+  },
+  "methodology": {
+    "summary": "Fixture grid for unit tests.",
+    "details": "Not a public export."
+  },
+  "controls": {
+    "levyPerAutomatedPosition": {
+      "id": "levy",
+      "label": "Annual levy per automated position",
+      "unit": "GBP",
+      "min": 0,
+      "max": 2000,
+      "step": 1000,
+      "default": 1000
+    },
+    "incomeReplacementShare": {
+      "id": "replacement",
+      "label": "Share of displaced worker income replaced",
+      "unit": "share",
+      "min": 0.2,
+      "max": 0.4,
+      "step": 0.1,
+      "default": 0.3
+    }
+  },
+  "grid": [
+    {
+      "levyPerAutomatedPosition": 0,
+      "incomeReplacementShare": 0.3,
+      "scenarios": {
+        "noLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 50000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        },
+        "withLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 50000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        }
+      }
+    },
+    {
+      "levyPerAutomatedPosition": 1000,
+      "incomeReplacementShare": 0.3,
+      "scenarios": {
+        "noLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 50000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        },
+        "withLevy": {
+          "positionsDisplaced": 820,
+          "workerIncomeIncludingReplacement": 54500000,
+          "firmProfitAfterLevy": 10100000,
+          "grossLevyReceipts": 820000
+        }
+      }
+    },
+    {
+      "levyPerAutomatedPosition": 2000,
+      "incomeReplacementShare": 0.3,
+      "scenarios": {
+        "noLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 50000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        },
+        "withLevy": {
+          "positionsDisplaced": 700,
+          "workerIncomeIncludingReplacement": 56000000,
+          "firmProfitAfterLevy": 9000000,
+          "grossLevyReceipts": 1400000
+        }
+      }
+    },
+    {
+      "levyPerAutomatedPosition": 0,
+      "incomeReplacementShare": 0.2,
+      "scenarios": {
+        "noLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 48000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        },
+        "withLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 48000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        }
+      }
+    },
+    {
+      "levyPerAutomatedPosition": 1000,
+      "incomeReplacementShare": 0.2,
+      "scenarios": {
+        "noLevy": {
+          "positionsDisplaced": 1000,
+          "workerIncomeIncludingReplacement": 48000000,
+          "firmProfitAfterLevy": 12000000,
+          "grossLevyReceipts": 0
+        },
+        "withLevy": {
+          "positionsDisplaced": 840,
+          "workerIncomeIncludingReplacement": 51000000,
+          "firmProfitAfterLevy": 9900000,
+          "grossLevyReceipts": 840000
+        }
+      }
+    }
+  ]
+}

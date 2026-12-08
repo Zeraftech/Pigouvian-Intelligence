@@ -1,0 +1,6 @@
+{
+  "status": "pending",
+  "currentVersion": null,
+  "exportPath": null,
+  "note": "Validated static export from the Python engine is not yet available. The public simulator shell is published; live comparison values will load from a versioned JSON export once engine validation checks pass."
+}
