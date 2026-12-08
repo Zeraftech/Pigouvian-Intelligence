@@ -19,13 +19,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Contact address
 
-Set a public contact email before publication:
+The public contact defaults to `michael.testa@zeraftech.com`. Override it with
+`NEXT_PUBLIC_CONTACT_EMAIL` in `.env.local` or the Vercel project environment:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Then set `NEXT_PUBLIC_CONTACT_EMAIL` in `.env.local` (or in the Vercel project environment). If the variable is unset, contact buttons are omitted from the page.
+Discuss a pilot links use `mailto:` with the subject
+`Pigouvian Intelligence pilot enquiry`.
 
 ## Scripts
 

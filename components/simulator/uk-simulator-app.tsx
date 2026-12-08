@@ -17,15 +17,11 @@ import type {
 
 type UkSimulatorAppProps = {
   contactHref?: string;
-  contactEmail?: string;
 };
 
 type LoadState = "loading" | "pending" | "ready";
 
-export function UkSimulatorApp({
-  contactHref,
-  contactEmail,
-}: UkSimulatorAppProps) {
+export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [exportData, setExportData] = useState<UkSimulatorExport | null>(null);
   const [levyValue, setLevyValue] = useState(0);
@@ -104,16 +100,15 @@ export function UkSimulatorApp({
           UK Automation Policy Simulator
         </h1>
         <p className="section-copy">
-          This public comparison will let visitors set an annual automation levy
-          and an income-replacement share, then review No new levy against With
-          a levy for an illustrative UK sector — covering displaced positions,
-          worker income, firm profit and levy receipts.
+          The simulator will let you compare an illustrative UK sector with and
+          without an automation levy. Explore how the levy could affect the
+          number of jobs displaced, worker income, firm profits and levy
+          receipts.
         </p>
         <div className="cta-row" style={{ marginTop: "1.75rem" }}>
           {contactHref ? (
             <a className="button button-accent" href={contactHref}>
               Discuss a pilot
-              {contactEmail ? ` · ${contactEmail}` : null}
             </a>
           ) : (
             <Link className="button button-ghost" href="/">
@@ -213,7 +208,6 @@ export function UkSimulatorApp({
           {contactHref ? (
             <a className="button button-accent discuss-pilot" href={contactHref}>
               Discuss a pilot
-              {contactEmail ? ` with ${contactEmail}` : null}
             </a>
           ) : null}
         </aside>
@@ -261,9 +255,11 @@ export function UkSimulatorApp({
           browser-only.
         </p>
         <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-          <Link className="button button-ghost" href="/#request-access">
-            Request access
-          </Link>
+          {contactHref ? (
+            <a className="button button-ghost" href={contactHref}>
+              Discuss a pilot
+            </a>
+          ) : null}
           <Link className="button button-ghost" href="/">
             Back to home
           </Link>

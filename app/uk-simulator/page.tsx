@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { UkSimulatorApp } from "@/components/simulator/uk-simulator-app";
-import { getContactEmail, siteConfig } from "@/lib/site";
+import { getContactEmail, getPilotMailtoHref, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "UK Automation Policy Simulator",
@@ -21,9 +21,7 @@ export const metadata: Metadata = {
 
 export default function UkSimulatorPage() {
   const contactEmail = getContactEmail();
-  const contactHref = contactEmail
-    ? `mailto:${contactEmail}?subject=${encodeURIComponent("Discuss a UK automation policy pilot")}`
-    : undefined;
+  const contactHref = contactEmail ? getPilotMailtoHref() : undefined;
 
   return (
     <div className="site-shell">
@@ -37,10 +35,7 @@ export default function UkSimulatorPage() {
 
       <main id="main" className="sim-page">
         <div className="section-inner sim-page-inner">
-          <UkSimulatorApp
-            contactHref={contactHref}
-            contactEmail={contactEmail}
-          />
+          <UkSimulatorApp contactHref={contactHref} />
         </div>
       </main>
 

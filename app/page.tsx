@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getContactEmail, siteConfig } from "@/lib/site";
+import {
+  getContactEmail,
+  getPilotMailtoHref,
+  siteConfig,
+} from "@/lib/site";
 
 export default function Home() {
   const contactEmail = getContactEmail();
-  const contactHref = contactEmail
-    ? `mailto:${contactEmail}?subject=${encodeURIComponent("Request access to Pigouvian Intelligence")}`
-    : undefined;
+  const pilotHref = getPilotMailtoHref();
 
   return (
     <div className="site-shell">
@@ -28,9 +30,11 @@ export default function Home() {
             <Link className="button button-primary" href="/uk-simulator">
               Open UK Simulator
             </Link>
-            <a className="button button-secondary" href="#request-access">
-              Request access
-            </a>
+            {contactEmail ? (
+              <a className="button button-secondary" href={pilotHref}>
+                Discuss a pilot
+              </a>
+            ) : null}
           </div>
         </div>
       </header>
@@ -93,14 +97,14 @@ export default function Home() {
         </section>
 
         <section
-          id="request-access"
+          id="discuss-pilot"
           className="section"
-          aria-labelledby="request-access-heading"
+          aria-labelledby="discuss-pilot-heading"
         >
           <div className="section-inner">
-            <p className="section-kicker">Private workspace</p>
-            <h2 id="request-access-heading" className="section-title">
-              Request access
+            <p className="section-kicker">Next step</p>
+            <h2 id="discuss-pilot-heading" className="section-title">
+              Discuss a pilot
             </h2>
             <p className="section-copy">
               A private workspace is planned for collaborators who need more
@@ -109,23 +113,16 @@ export default function Home() {
               explanations grounded in model outputs.
             </p>
             <p className="section-copy">
-              Authentication, data infrastructure and the assistant layer sit
-              outside this landing release. Access requests will open once that
-              workspace is ready.
+              If you would like to discuss a pilot, research collaboration or
+              commissioned modelling engagement, get in touch.
             </p>
-            {contactHref ? (
+            {contactEmail ? (
               <div className="cta-row" style={{ marginTop: "1.75rem" }}>
-                <a className="button button-accent" href={contactHref}>
-                  Request access via {contactEmail}
+                <a className="button button-accent" href={pilotHref}>
+                  Discuss a pilot
                 </a>
               </div>
-            ) : (
-              <p className="availability-note" role="note">
-                Access requests are not open yet. A contact address has not been
-                configured for this preview; the request button will appear once
-                an address is supplied.
-              </p>
-            )}
+            ) : null}
           </div>
         </section>
 
