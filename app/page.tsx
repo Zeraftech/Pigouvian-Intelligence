@@ -47,15 +47,15 @@ export default function Home() {
               Automation Policy Simulator
             </h2>
             <p className="section-copy">
-              The Automation Policy Simulator is being developed to help
-              institutions compare a no-new-policy baseline with alternative
-              responses to labour-displacing automation. The research evaluates
-              trade-offs across instruments and can support a conclusion that no
-              new policy is warranted.
+              The public UK Simulator compares No new levy with With a levy for
+              an illustrative sector. Broader research still evaluates trade-offs
+              across instruments — including payroll tax reductions and worker
+              retraining support — and can support a conclusion that no new
+              policy is warranted.
             </p>
             <div className="simulator-panel">
               <ul className="instrument-list">
-                <li>No-new-policy baseline</li>
+                <li>No new levy versus with a levy</li>
                 <li>Automation levies</li>
                 <li>Payroll tax reductions</li>
                 <li>Worker retraining support</li>

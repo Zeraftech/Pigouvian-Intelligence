@@ -39,8 +39,15 @@ npm run lint   # ESLint
 ## Routes
 
 - `/` — marketing landing page
-- `/uk-simulator` — public simulator shell (in development). The first release will compare two fixed scenarios: **No new policy** and **Illustrative automation levy**. Live values appear only after a validated static export from the Python engine is attached.
+- `/uk-simulator` — public UK Automation Policy Simulator. Side-by-side **No new levy** vs **With a levy** for an illustrative UK sector, with levy and income-replacement controls. Live values load from a versioned static JSON export under `public/data/uk-simulator/` after the Python engine passes validation. Until then the page shows an honest in-development shell.
+
+## Simulator data
+
+1. Keep `public/data/uk-simulator/manifest.json` on `pending` until validation completes.
+2. Publish a versioned export (for example `v1.json`) and point the manifest at it with `status: "validated"`.
+3. See `public/data/uk-simulator/README.md` for the export contract.
+4. Run `npm run verify:simulator` to exercise grid snapping and the zero-levy identity check against the private fixture.
 
 ## Scope
 
-This PR covers the landing page and the UK Simulator shell only. Authentication, Supabase, the simulation API, AI assistant and lead-capture systems remain separate workstreams.
+This PR covers the landing page and the browser-only public simulator. Authentication, Supabase, the simulation API, AI assistant, analytics and lead-capture systems remain separate workstreams.
