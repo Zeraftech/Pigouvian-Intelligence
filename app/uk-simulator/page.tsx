@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { UkSimulatorApp } from "@/components/simulator/uk-simulator-app";
@@ -42,28 +41,6 @@ export default function UkSimulatorPage() {
             contactHref={contactHref}
             contactEmail={contactEmail}
           />
-
-          <section
-            className="sim-footer-links"
-            aria-labelledby="sim-next-heading"
-          >
-            <h2 id="sim-next-heading" className="sim-panel-title">
-              After the public comparison
-            </h2>
-            <p className="section-copy">
-              Configurable scenarios, saved comparisons and AI-assisted
-              explanations belong in the planned private workspace. This public
-              page stays browser-only and reads static exports only.
-            </p>
-            <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-              <Link className="button button-ghost" href="/#request-access">
-                Request access
-              </Link>
-              <Link className="button button-ghost" href="/">
-                Back to home
-              </Link>
-            </div>
-          </section>
         </div>
       </main>
 

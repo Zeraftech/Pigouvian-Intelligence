@@ -611,6 +611,11 @@ a {
   gap: 1.25rem;
 }
 
+.sim-pending-page {
+  max-width: 40rem;
+  padding: clamp(2rem, 6vw, 4rem) 0 clamp(3rem, 8vw, 5rem);
+}
+
 .sim-banner-row {
   display: flex;
   flex-wrap: wrap;

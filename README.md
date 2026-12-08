@@ -39,7 +39,7 @@ npm run lint   # ESLint
 ## Routes
 
 - `/` — marketing landing page
-- `/uk-simulator` — public UK Automation Policy Simulator. Side-by-side **No new levy** vs **With a levy** for an illustrative UK sector, with levy and income-replacement controls. Live values load from a versioned static JSON export under `public/data/uk-simulator/` after the Python engine passes validation. Until then the page shows an honest in-development shell.
+- `/uk-simulator` — public UK Automation Policy Simulator. When the export is ready: side-by-side **No new levy** vs **With a levy** with levy and income-replacement controls. While the export is pending: a short public “In development” page (no disabled shell UI).
 
 ## Simulator data
 
