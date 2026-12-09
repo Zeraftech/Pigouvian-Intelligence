@@ -50,6 +50,20 @@ npm run lint   # ESLint
 3. See `public/data/uk-simulator/README.md` for the export contract.
 4. Run `npm run verify:simulator` to exercise grid snapping and the zero-levy identity check against the private fixture.
 
+## Equilibrium engine (Phase 1)
+
+Offline Python package under `engine/` reproducing the Falk & Tsoukalas
+symmetric baseline (arXiv:2603.20617v4). Stdlib only:
+
+```bash
+PYTHONPATH=engine python3 -m unittest discover -s engine/tests -v
+PYTHONPATH=engine python3 engine/examples/synthetic_benchmark.py
+```
+
+See `engine/README.md` and `engine/METHODOLOGY.md`.
+
 ## Scope
 
-This PR covers the landing page and the browser-only public simulator. Authentication, Supabase, the simulation API, AI assistant, analytics and lead-capture systems remain separate workstreams.
+The landing page and browser-only public simulator shell ship separately from the
+Phase 1 engine. Authentication, Supabase, the simulation API, AI assistant,
+analytics, lead-capture, and website JSON export remain later workstreams.
