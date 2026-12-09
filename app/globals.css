@@ -786,11 +786,6 @@ a {
   padding-left: 1.1rem;
 }
 
-.discuss-pilot {
-  width: 100%;
-  margin-top: 1rem;
-}
-
 .scenario-strip {
   display: flex;
   flex-wrap: wrap;
@@ -829,16 +824,28 @@ a {
   gap: 0.55rem;
 }
 
-.control-note-active {
-  color: var(--accent-hover);
-  font-weight: 600;
-}
-
-.sim-active-settings {
+.sim-active-settings,
+.sim-corrective-summary {
   margin: 0 0 0.85rem;
   color: var(--ink-soft);
   font-size: 0.95rem;
   line-height: 1.45;
+}
+
+.sim-corrective-summary {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.button.is-applied,
+.button.is-applied:disabled {
+  opacity: 1;
+  cursor: default;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: var(--accent);
 }
 
 .coop-marker-line {
@@ -846,32 +853,31 @@ a {
   stroke-width: 1.5;
 }
 
-.coop-marker-label {
-  fill: var(--ink);
-  font-size: 10px;
-  font-weight: 650;
-}
-
-.chart-pattern-note {
-  fill: var(--ink-soft);
-  font-size: 10px;
+.bar-value-inside {
+  fill: #ffffff;
+  font-weight: 700;
 }
 
 .swatch-coop {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 3px,
-    transparent 3px 6px
-  );
-  border: 1px solid var(--ink);
+  background: transparent;
+  border: none;
+  border-top: 2px dashed var(--ink);
+  height: 0;
+  width: 1.1rem;
+  vertical-align: 0.2rem;
+  margin-right: 0.45rem;
 }
 
-.chart-note,
-.metrics-note {
+.chart-note {
   margin: 0.75rem 0 0;
   color: var(--ink-soft);
   font-size: 0.92rem;
   line-height: 1.5;
+}
+
+.discuss-pilot {
+  width: 100%;
+  margin-top: 1rem;
 }
 
 .methodology-disclosure a {

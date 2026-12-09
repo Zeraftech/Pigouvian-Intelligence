@@ -36,8 +36,6 @@ export function SimulatorControls({
   onUseCorrectiveLevy,
 }: SimulatorControlsProps) {
   const sliderDisabled = disabled;
-  // In corrective mode the displayed levy may fall between ticks; the range
-  // input stays at the nearest snapped value until the user moves it.
   const sliderValue = Math.min(
     levyControl.max,
     Math.max(levyControl.min, levyValue),
@@ -74,47 +72,39 @@ export function SimulatorControls({
             step={levyControl.step}
             value={sliderValue}
             disabled={sliderDisabled}
-            aria-valuetext={`${formatLevyControl(selectedLevyDisplay)} per automated position per year${correctiveMode ? ", model-implied corrective levy" : ""}`}
+            aria-valuetext={`${formatLevyControl(selectedLevyDisplay)} per automated position per year${correctiveMode ? ", corrective levy applied" : ""}`}
             onChange={(event) => onLevyChange(Number(event.target.value))}
           />
           <span className="control-range">
             <span>{formatLevyControl(levyControl.min)}</span>
             <span>{formatLevyControl(levyControl.max)}</span>
           </span>
-          {correctiveMode ? (
-            <span className="control-note control-note-active" role="status">
-              Using the exact model-implied corrective levy
-              {correctiveLevy == null
-                ? ""
-                : ` (${formatLevyControl(correctiveLevy)})`}
-              . Moving the slider returns to the regular grid.
-            </span>
-          ) : (
-            <span className="control-note">
-              Selected levy: {formatLevyControl(selectedLevyDisplay)} per
-              automated position per year.
-            </span>
-          )}
+          <span className="control-note">
+            Selected levy: {formatLevyControl(selectedLevyDisplay)} per
+            automated position per year.
+            {correctiveMode
+              ? " Move the slider to leave the corrective setting."
+              : null}
+          </span>
         </label>
 
         <div className="control-actions">
           <button
             type="button"
-            className={`button button-compact${correctiveMode ? " button-accent" : " button-ghost"}`}
+            className={`button button-accent${correctiveMode ? " is-applied" : ""}`}
             onClick={onUseCorrectiveLevy}
-            disabled={disabled || correctiveLevy == null}
+            disabled={disabled || correctiveLevy == null || correctiveMode}
             aria-pressed={correctiveMode}
           >
-            Use model-implied corrective levy
+            {correctiveMode
+              ? "Corrective levy applied"
+              : "Apply corrective levy"}
           </button>
-          {correctiveLevy != null ? (
+          {correctiveLevy != null && !correctiveMode ? (
             <p className="control-note">
-              Under the selected income-replacement assumption the model-implied
-              corrective levy is {formatLevyControl(correctiveLevy)} per
-              automated position per year
-              {correctiveMode
-                ? " (loaded exactly, including values between slider ticks)."
-                : "."}
+              Model-implied corrective levy for this income-replacement setting:{" "}
+              {formatLevyControl(correctiveLevy)} per automated position per
+              year.
             </p>
           ) : null}
         </div>
@@ -146,7 +136,6 @@ export function SimulatorControls({
           <span className="control-note">
             Share of displaced wage income replaced through new earnings,
             transfers or other sources. Held constant across both policies.
-            Distinct from a re-employment rate.
           </span>
         </label>
       </div>

@@ -5,7 +5,12 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { PairedBarChart } from "@/components/simulator/paired-bar-chart";
 import { OutcomeMetrics } from "@/components/simulator/outcome-metrics";
 import { SimulatorControls } from "@/components/simulator/simulator-controls";
-import { formatLevyControl, formatShare } from "@/lib/simulator/format";
+import {
+  formatGbp,
+  formatLevyControl,
+  formatPositions,
+  formatShare,
+} from "@/lib/simulator/format";
 import {
   loadSimulatorExport,
   loadSimulatorManifest,
@@ -143,6 +148,12 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
       ? (activeBenchmark?.correctiveLevyPerAutomatedPosition ?? levyValue)
       : levyValue);
 
+  const displacementChange =
+    comparison == null
+      ? null
+      : comparison.noLevy.positionsDisplaced -
+        comparison.withLevy.positionsDisplaced;
+
   function handleLevyChange(value: number) {
     startTransition(() => {
       setCorrectiveMode(false);
@@ -152,9 +163,7 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
 
   function handleReplacementChange(value: number) {
     startTransition(() => {
-      const nextReplacement = snapToGrid(value, replacementControl);
-      setReplacementValue(nextReplacement);
-      // Corrective mode stays active and loads the matching exact outcome.
+      setReplacementValue(snapToGrid(value, replacementControl));
     });
   }
 
@@ -175,8 +184,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
         snapToGrid(replacementValue, replacementControl),
       );
       if (benchmark) {
-        // Keep the range input near the exact levy for orientation; outcomes
-        // still come from the exact precomputed corrective result.
         setLevyValue(
           snapToGrid(
             benchmark.correctiveLevyPerAutomatedPosition,
@@ -194,8 +201,8 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
         <p className="synthetic-banner" role="status">
           {exportData.assumptions.headline}
           <span>
-            Synthetic mathematical benchmark · not a UK forecast or proposed tax
-            rate
+            This scenario uses synthetic inputs · not a UK forecast or proposed
+            tax rate
           </span>
         </p>
         <p className="units-chip" aria-label="Units">
@@ -209,18 +216,10 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
           UK Automation Policy Simulator
         </h1>
         <p className="section-copy">
-          Compare <strong>No new levy</strong> with <strong>With a levy</strong>{" "}
-          for an illustrative UK sector. Both outcomes are precomputed Nash
-          equilibria from the Phase 1 offline engine. Income replacement stays
-          the same under both policies so the chart isolates the levy.
-        </p>
-        <p className="section-copy">
-          Results for {exportData.sector.label}. Export{" "}
-          <code>{exportData.version}</code>
-          {exportData.validatedAt
-            ? ` · validated ${new Date(exportData.validatedAt).toLocaleDateString("en-GB")}`
-            : null}
-          {exportData.source?.arxiv ? ` · ${exportData.source.arxiv}` : null}.
+          Change the annual levy and compare how many positions firms would
+          automate in an illustrative UK sector, with and without that levy.
+          Income replacement stays the same under both policies so the chart
+          isolates the levy effect.
         </p>
       </header>
 
@@ -247,6 +246,23 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             <p>{exportData.methodology.summary}</p>
             <p>{exportData.methodology.details}</p>
             <p>
+              Both policy outcomes are precomputed Nash equilibria from the
+              Phase 1 offline engine. Export <code>{exportData.version}</code>
+              {exportData.validatedAt
+                ? ` · validated ${new Date(exportData.validatedAt).toLocaleDateString("en-GB")}`
+                : null}
+              .
+            </p>
+            <p>
+              A corrective levy can match the cooperative allocation while firms
+              still pay the levy. Matching cooperative displacement therefore
+              does not by itself restore cooperative operating profit; a separate
+              fixed rebate would be needed for that accounting identity
+              {comparison?.cooperativeOperatingProfitAggregate == null
+                ? "."
+                : ` (cooperative operating profit here is ${formatGbp(comparison.cooperativeOperatingProfitAggregate)} aggregate before levy).`}
+            </p>
+            <p>
               Source:{" "}
               <a
                 href={
@@ -256,7 +272,8 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
                 target="_blank"
                 rel="noreferrer"
               >
-                The AI Layoff Trap (arXiv:2603.20617v4)
+                The AI Layoff Trap (
+                {exportData.source?.arxiv ?? "arXiv:2603.20617v4"})
               </a>
               .
             </p>
@@ -268,12 +285,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
               </ul>
             ) : null}
           </details>
-
-          {contactHref ? (
-            <a className="button button-accent discuss-pilot" href={contactHref}>
-              Discuss a pilot
-            </a>
-          ) : null}
         </aside>
 
         <section
@@ -288,12 +299,25 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             <p className="sim-sector-label">{exportData.sector.description}</p>
           </div>
 
-          <p className="sim-active-settings" aria-live="polite">
-            Income replacement {formatShare(replacementValue)} · selected levy{" "}
-            {formatLevyControl(selectedLevy)}
-            {correctiveMode ? " (model-implied corrective)" : ""} · both policies
-            use the same income-replacement assumption.
-          </p>
+          {correctiveMode && comparison && displacementChange != null ? (
+            <p className="sim-corrective-summary" role="status">
+              Corrective levy applied at{" "}
+              {formatLevyControl(selectedLevy)} per automated position per year
+              with {formatShare(replacementValue)} income replacement. Gross
+              positions displaced fall by{" "}
+              {formatPositions(Math.abs(displacementChange))}
+              {displacementChange >= 0 ? "" : " (an increase)"} versus No new
+              levy
+              {comparison.cooperativePositionsDisplaced == null
+                ? "."
+                : `, matching the cooperative benchmark of ${formatPositions(comparison.cooperativePositionsDisplaced)}.`}
+            </p>
+          ) : (
+            <p className="sim-active-settings" aria-live="polite">
+              Income replacement {formatShare(replacementValue)} · selected levy{" "}
+              {formatLevyControl(selectedLevy)}.
+            </p>
+          )}
 
           <div className="scenario-strip" aria-hidden="true">
             <span className="scenario-pill scenario-pill-no">No new levy</span>
@@ -313,9 +337,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
           <OutcomeMetrics
             noLevy={comparison?.noLevy ?? null}
             withLevy={comparison?.withLevy ?? null}
-            cooperativeOperatingProfitAggregate={
-              comparison?.cooperativeOperatingProfitAggregate ?? null
-            }
           />
         </section>
       </div>
@@ -333,11 +354,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
           browser-only.
         </p>
         <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-          {contactHref ? (
-            <a className="button button-ghost" href={contactHref}>
-              Discuss a pilot
-            </a>
-          ) : null}
           <Link className="button button-ghost" href="/">
             Back to home
           </Link>
