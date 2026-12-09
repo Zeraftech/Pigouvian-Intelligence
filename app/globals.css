@@ -886,6 +886,94 @@ a {
   text-underline-offset: 0.12em;
 }
 
+.per-hundred {
+  margin: 0 0 1.1rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.per-hundred-title {
+  margin: 0 0 0.7rem;
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.per-hundred-rows {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.per-hundred-row {
+  display: grid;
+  grid-template-columns: 7.25rem minmax(0, 1fr) minmax(8.5rem, auto);
+  gap: 0.55rem 0.75rem;
+  align-items: center;
+}
+
+.per-hundred-row-label {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.per-hundred-track {
+  position: relative;
+  height: 0.85rem;
+  border: 1px solid var(--line);
+  background: #edf1f4;
+  overflow: hidden;
+}
+
+.per-hundred-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.per-hundred-fill-no-levy {
+  background: #5d7388;
+}
+
+.per-hundred-fill-with-levy {
+  background: var(--accent);
+}
+
+.per-hundred-row-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.per-hundred-takeaway {
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.per-hundred-pending {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+  .per-hundred-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .per-hundred-row-value {
+    font-size: 0.86rem;
+  }
+}
+
 .paired-chart {
   margin: 0 0 1.25rem;
 }

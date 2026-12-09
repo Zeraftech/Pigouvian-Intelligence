@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { PairedBarChart } from "@/components/simulator/paired-bar-chart";
 import { OutcomeMetrics } from "@/components/simulator/outcome-metrics";
+import { PerHundredInfographic } from "@/components/simulator/per-hundred-infographic";
 import { SimulatorControls } from "@/components/simulator/simulator-controls";
 import {
+  automationRateFromPositions,
   formatGbp,
   formatLevyControl,
   formatPositions,
   formatShare,
+  totalStartingPositions,
 } from "@/lib/simulator/format";
 import {
   loadSimulatorExport,
@@ -153,6 +156,21 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
       ? null
       : comparison.noLevy.positionsDisplaced -
         comparison.withLevy.positionsDisplaced;
+  const startingPositions = totalStartingPositions(exportData.parameters);
+  const noLevyRate =
+    comparison == null || startingPositions == null
+      ? null
+      : automationRateFromPositions(
+          comparison.noLevy.positionsDisplaced,
+          startingPositions,
+        );
+  const withLevyRate =
+    comparison == null || startingPositions == null
+      ? null
+      : automationRateFromPositions(
+          comparison.withLevy.positionsDisplaced,
+          startingPositions,
+        );
 
   function handleLevyChange(value: number) {
     startTransition(() => {
@@ -326,6 +344,16 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
               Cooperative benchmark
             </span>
           </div>
+
+          <PerHundredInfographic
+            noLevyRate={noLevyRate}
+            withLevyRate={withLevyRate}
+            noLevyPositions={comparison?.noLevy.positionsDisplaced ?? null}
+            withLevyPositions={comparison?.withLevy.positionsDisplaced ?? null}
+            levyPerAutomatedPosition={
+              comparison?.levyPerAutomatedPosition ?? null
+            }
+          />
 
           <PairedBarChart
             noLevyValue={comparison?.noLevy.positionsDisplaced ?? null}
