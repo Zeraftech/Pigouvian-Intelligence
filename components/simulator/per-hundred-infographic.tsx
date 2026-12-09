@@ -114,11 +114,14 @@ export function PerHundredInfographic({
             />
           </div>
           <p className="per-hundred-takeaway" aria-live="polite">
-            <span>{takeaway}</span>
+            {takeaway}
             {showsCooperativeMatch ? (
-              <span className="per-hundred-coop-match">
-                Matches the cooperative benchmark
-              </span>
+              <>
+                {" "}
+                <span className="per-hundred-coop-match">
+                  Matches the cooperative benchmark
+                </span>
+              </>
             ) : null}
           </p>
         </>

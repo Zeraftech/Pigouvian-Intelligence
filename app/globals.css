@@ -965,10 +965,6 @@ a {
 }
 
 .per-hundred-takeaway {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
-  align-items: baseline;
   margin: 0.75rem 0 0;
   font-size: 0.92rem;
   line-height: 1.45;
