@@ -1,6 +1,6 @@
 {
-  "status": "pending",
-  "currentVersion": null,
-  "exportPath": null,
-  "note": "Validated static export from the Python engine is not yet available. The public simulator shell is published; live comparison values will load from a versioned JSON export once engine validation checks pass."
+  "currentVersion": "1.0.0",
+  "exportPath": "/data/uk-simulator/v1.json",
+  "note": "Validated Phase 1 Python engine export for the illustrative UK sector synthetic benchmark (arXiv:2603.20617v4).",
+  "status": "validated"
 }

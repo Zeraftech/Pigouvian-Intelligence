@@ -818,6 +818,68 @@ a {
   color: var(--accent-hover);
 }
 
+.scenario-pill-coop {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ink);
+}
+
+.control-actions {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.control-note-active {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+
+.sim-active-settings {
+  margin: 0 0 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.coop-marker-line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.coop-marker-label {
+  fill: var(--ink);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.chart-pattern-note {
+  fill: var(--ink-soft);
+  font-size: 10px;
+}
+
+.swatch-coop {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 3px,
+    transparent 3px 6px
+  );
+  border: 1px solid var(--ink);
+}
+
+.chart-note,
+.metrics-note {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.methodology-disclosure a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
 .paired-chart {
   margin: 0 0 1.25rem;
 }

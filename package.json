@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify:simulator": "node scripts/verify-simulator-lookup.mjs"
+    "export:simulator": "PYTHONPATH=engine python3 engine/examples/export_uk_simulator_grid.py",
+    "verify:simulator": "node scripts/verify-simulator-lookup.mjs",
+    "test:engine": "PYTHONPATH=engine python3 -m unittest discover -s engine/tests -v"
   },
   "dependencies": {
     "next": "16.5.1",

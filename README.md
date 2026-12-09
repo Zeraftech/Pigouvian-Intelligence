@@ -56,11 +56,18 @@ Offline Python package under `engine/` reproducing the Falk & Tsoukalas
 symmetric baseline (arXiv:2603.20617v4). Stdlib only:
 
 ```bash
-PYTHONPATH=engine python3 -m unittest discover -s engine/tests -v
+npm run test:engine
 PYTHONPATH=engine python3 engine/examples/synthetic_benchmark.py
 ```
 
 See `engine/README.md` and `engine/METHODOLOGY.md`.
+
+## UK Simulator static export
+
+```bash
+npm run export:simulator   # writes public/data/uk-simulator/v1.json + manifest
+npm run verify:simulator   # fixture + public export checks
+```
 
 ## Scope
 

@@ -6,6 +6,7 @@ import type { ScenarioOutcomes } from "@/lib/simulator/types";
 type OutcomeMetricsProps = {
   noLevy: ScenarioOutcomes | null;
   withLevy: ScenarioOutcomes | null;
+  cooperativeOperatingProfitAggregate?: number | null;
   pending?: boolean;
 };
 
@@ -21,7 +22,7 @@ const rows: {
   },
   {
     key: "firmProfitAfterLevy",
-    label: "Firm profit after levy",
+    label: "Aggregate firm profit after levy",
     format: formatGbp,
   },
   {
@@ -34,6 +35,7 @@ const rows: {
 export function OutcomeMetrics({
   noLevy,
   withLevy,
+  cooperativeOperatingProfitAggregate = null,
   pending = false,
 }: OutcomeMetricsProps) {
   return (
@@ -70,7 +72,16 @@ export function OutcomeMetrics({
         <p className="metrics-pending">
           Outcome values appear once a validated static export is published.
         </p>
-      ) : null}
+      ) : (
+        <p className="metrics-note">
+          Matching the cooperative displacement benchmark does not make
+          after-levy profit equal to cooperative operating profit
+          {cooperativeOperatingProfitAggregate == null
+            ? ""
+            : ` (${formatGbp(cooperativeOperatingProfitAggregate)} aggregate before levy)`}
+          . A separate fixed rebate would be needed to restore that profit level.
+        </p>
+      )}
     </div>
   );
 }

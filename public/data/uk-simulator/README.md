@@ -36,3 +36,21 @@ Outcome fields (GBP annual unless noted):
 - `grossLevyReceipts`
 
 Publish only after Python engine validation checks pass. Do not invent frontend numbers.
+
+## Generate the public export
+
+From the repository root:
+
+```bash
+npm run export:simulator
+# or
+PYTHONPATH=engine python3 engine/examples/export_uk_simulator_grid.py
+```
+
+This writes `v1.json` and sets `manifest.json` to `validated`. The export also
+includes `replacementBenchmarks` with the cooperative allocation and the exact
+model-implied corrective levy for each income-replacement setting (including
+values between levy slider ticks).
+
+Re-run the command twice with the same frozen timestamp and confirm the file
+hashes match before publishing.
