@@ -40,6 +40,8 @@ export function SimulatorControls({
     levyControl.max,
     Math.max(levyControl.min, levyValue),
   );
+  const showZeroLevyCue =
+    !disabled && !correctiveMode && selectedLevyDisplay === 0;
 
   return (
     <div className="sim-controls">
@@ -54,6 +56,12 @@ export function SimulatorControls({
           Reset
         </button>
       </div>
+
+      <p className="control-primer">
+        When a firm automates a role, it saves on labour costs. If displaced
+        workers have less to spend, the loss of sales can fall across many
+        firms.
+      </p>
 
       <div className="control-stack">
         <label className="control-field" htmlFor="levy-control">
@@ -89,18 +97,26 @@ export function SimulatorControls({
         </label>
 
         <div className="control-actions">
-          <button
-            type="button"
-            className={`button button-accent${correctiveMode ? " is-applied" : ""}`}
-            onClick={onUseCorrectiveLevy}
-            disabled={disabled || correctiveLevy == null || correctiveMode}
-            aria-pressed={correctiveMode}
-          >
-            {correctiveMode
-              ? "Corrective levy applied"
-              : "Apply corrective levy"}
-          </button>
-          {correctiveLevy != null && !correctiveMode ? (
+          <div className="control-action-row">
+            <button
+              type="button"
+              className={`button button-accent${correctiveMode ? " is-applied" : ""}`}
+              onClick={onUseCorrectiveLevy}
+              disabled={disabled || correctiveLevy == null || correctiveMode}
+              aria-pressed={correctiveMode}
+            >
+              {correctiveMode
+                ? "Corrective levy applied"
+                : "Apply corrective levy"}
+            </button>
+            {showZeroLevyCue ? (
+              <p className="control-try-cue">
+                Try the model’s corrective levy and see whether the “With a
+                levy” bar reaches the dashed benchmark.
+              </p>
+            ) : null}
+          </div>
+          {correctiveLevy != null && !correctiveMode && !showZeroLevyCue ? (
             <p className="control-note">
               Model-implied corrective levy for this income-replacement setting:{" "}
               {formatLevyControl(correctiveLevy)} per automated position per

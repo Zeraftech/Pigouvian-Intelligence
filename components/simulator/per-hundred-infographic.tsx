@@ -23,35 +23,22 @@ function matchesCooperative(
   return Math.abs(withLevyPositions - cooperativePositions) <= 1e-6;
 }
 
-function takeawayLines(
+function displacementTakeaway(
   levy: number,
   noLevyPositions: number,
   withLevyPositions: number,
-  cooperativePositions: number | null | undefined,
-): string[] {
-  const lines: string[] = [];
+): string {
   if (levy === 0) {
-    lines.push("Both scenarios show the same displacement at £0.");
-  } else {
-    const difference = noLevyPositions - withLevyPositions;
-    if (difference === 0) {
-      lines.push(
-        "Both scenarios show the same sector-wide displacement at this levy.",
-      );
-    } else if (difference > 0) {
-      lines.push(
-        `${formatPositions(difference)} fewer positions displaced across the illustrative sector.`,
-      );
-    } else {
-      lines.push(
-        `${formatPositions(-difference)} more positions displaced across the illustrative sector.`,
-      );
-    }
+    return "Both scenarios show the same displacement at £0.";
   }
-  if (matchesCooperative(withLevyPositions, cooperativePositions)) {
-    lines.push("Matches the cooperative benchmark");
+  const difference = noLevyPositions - withLevyPositions;
+  if (difference === 0) {
+    return "Both scenarios show the same sector-wide displacement at this levy.";
   }
-  return lines;
+  if (difference > 0) {
+    return `${formatPositions(difference)} fewer positions displaced across the illustrative sector.`;
+  }
+  return `${formatPositions(-difference)} more positions displaced across the illustrative sector.`;
 }
 
 function StripRow({
@@ -101,20 +88,22 @@ export function PerHundredInfographic({
     levyPerAutomatedPosition != null;
 
   const takeaway = ready
-    ? takeawayLines(
+    ? displacementTakeaway(
         levyPerAutomatedPosition,
         noLevyPositions,
         withLevyPositions,
-        cooperativePositionsDisplaced,
       )
-    : [];
+    : null;
+  const showsCooperativeMatch =
+    ready &&
+    matchesCooperative(withLevyPositions, cooperativePositionsDisplaced);
 
   return (
     <div className="per-hundred" aria-labelledby="per-hundred-heading">
       <h3 id="per-hundred-heading" className="per-hundred-title">
         Out of every 100 starting positions
       </h3>
-      {ready ? (
+      {ready && takeaway ? (
         <>
           <div className="per-hundred-rows">
             <StripRow label="No new levy" rate={noLevyRate} tone="no-levy" />
@@ -124,11 +113,14 @@ export function PerHundredInfographic({
               tone="with-levy"
             />
           </div>
-          <div className="per-hundred-takeaway" aria-live="polite">
-            {takeaway.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
+          <p className="per-hundred-takeaway" aria-live="polite">
+            <span>{takeaway}</span>
+            {showsCooperativeMatch ? (
+              <span className="per-hundred-coop-match">
+                Matches the cooperative benchmark
+              </span>
+            ) : null}
+          </p>
         </>
       ) : (
         <p className="per-hundred-pending">
