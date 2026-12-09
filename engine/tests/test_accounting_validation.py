@@ -17,6 +17,7 @@ from pigouvian_intelligence import (
     compare_allocations,
     cooperative_rate,
     evaluate_allocation,
+    taxed_nash_rate,
     untaxed_nash_rate,
 )
 from pigouvian_intelligence.accounting import (
@@ -173,6 +174,39 @@ class ValidationTests(unittest.TestCase):
             evaluate_allocation(SYNTHETIC, 1.5)
         with self.assertRaises(ValidationError):
             sector_accounts(SYNTHETIC, -0.01)
+
+    def test_levy_override_rejects_boolean_true(self) -> None:
+        # Regression: True must not be accepted as a £1 levy.
+        with self.assertRaises(ValidationError) as ctx:
+            sector_accounts(SYNTHETIC, 0.5, tau=True)  # type: ignore[arg-type]
+        self.assertIn("boolean", str(ctx.exception).lower())
+        with self.assertRaises(ValidationError):
+            taxed_nash_rate(SYNTHETIC, True)  # type: ignore[arg-type]
+        with self.assertRaises(ValidationError):
+            compare_allocations(SYNTHETIC, tau=False)  # type: ignore[arg-type]
+        with self.assertRaises(ValidationError):
+            evaluate_allocation(SYNTHETIC, 0.5, tau=True)  # type: ignore[arg-type]
+
+    def test_levy_override_rejects_non_numeric_negative_and_non_finite(self) -> None:
+        with self.assertRaises(ValidationError):
+            sector_accounts(SYNTHETIC, 0.5, tau="1")  # type: ignore[arg-type]
+        with self.assertRaises(ValidationError):
+            taxed_nash_rate(SYNTHETIC, -1.0)
+        with self.assertRaises(ValidationError):
+            sector_accounts(SYNTHETIC, 0.5, tau=float("nan"))
+        with self.assertRaises(ValidationError):
+            taxed_nash_rate(SYNTHETIC, float("inf"))
+
+    def test_levy_overflow_becomes_validation_error(self) -> None:
+        # Regression: float(10**400) OverflowError must become ValidationError.
+        huge = 10**400
+        with self.assertRaises(ValidationError) as ctx:
+            taxed_nash_rate(SYNTHETIC, huge)
+        self.assertIn("representable numeric range", str(ctx.exception))
+        with self.assertRaises(ValidationError):
+            sector_accounts(SYNTHETIC, 0.5, tau=huge)
+        with self.assertRaises(ValidationError):
+            compare_allocations(SYNTHETIC, tau=huge)
 
     def test_finite_outputs_for_valid_inputs(self) -> None:
         report = compare_allocations(SYNTHETIC, tau=5_700.0)

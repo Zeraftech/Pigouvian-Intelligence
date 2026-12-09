@@ -4,7 +4,7 @@ Reproduces the symmetric single-sector baseline of Falk & Tsoukalas
 (arXiv:2603.20617v4), Sections 2–4.6.
 """
 
-from .parameters import ModelParameters, ValidationError
+from .parameters import ModelParameters, ValidationError, validate_levy
 from .solutions import (
     automation_gap,
     cooperative_rate,
@@ -25,6 +25,7 @@ __all__ = [
     "ComparisonReport",
     "ModelParameters",
     "ValidationError",
+    "validate_levy",
     "automation_gap",
     "compare_allocations",
     "cooperative_rate",

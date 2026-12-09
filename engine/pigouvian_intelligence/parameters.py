@@ -24,7 +24,12 @@ def _require_finite_number(name: str, value: Any) -> float:
     _reject_bool(name, value)
     if isinstance(value, int):
         # Plain ints are accepted; convert for uniform float arithmetic.
-        return float(value)
+        try:
+            return float(value)
+        except OverflowError as exc:
+            raise ValidationError(
+                f"{name} is outside the representable numeric range"
+            ) from exc
     if isinstance(value, float):
         if math.isnan(value):
             raise ValidationError(f"{name} must be finite; got NaN")
@@ -32,6 +37,39 @@ def _require_finite_number(name: str, value: Any) -> float:
             raise ValidationError(f"{name} must be finite; got infinity")
         return value
     raise ValidationError(f"{name} must be an int or float; got {type(value).__name__}")
+
+
+def validate_levy(tau: Any, *, name: str = "tau") -> float:
+    """Validate a non-negative finite levy rate.
+
+    Rejects booleans, non-numeric types, negatives, NaN/infinity, and values
+    that overflow float conversion. Shared by accounting and solver entry points.
+    """
+    _reject_bool(name, tau)
+    if not isinstance(tau, (int, float)):
+        raise ValidationError(
+            f"{name} must be an int or float; got {type(tau).__name__}"
+        )
+    try:
+        value = float(tau)
+    except OverflowError as exc:
+        raise ValidationError(
+            f"{name} is outside the representable numeric range"
+        ) from exc
+    if math.isnan(value):
+        raise ValidationError(f"{name} must be finite; got NaN")
+    if math.isinf(value):
+        raise ValidationError(f"{name} must be finite; got infinity")
+    if value < 0.0:
+        raise ValidationError(f"{name} must be non-negative; got {value}")
+    return value
+
+
+def resolve_levy(params: "ModelParameters", tau: Any | None) -> float:
+    """Return ``params.tau`` when ``tau`` is None; otherwise validate the override."""
+    if tau is None:
+        return params.tau
+    return validate_levy(tau)
 
 
 def _require_positive_int(name: str, value: Any) -> int:

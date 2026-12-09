@@ -5,7 +5,12 @@ from __future__ import annotations
 import math
 from typing import Iterable, Sequence
 
-from .parameters import ModelParameters, ValidationError, _ensure_finite_result
+from .parameters import (
+    ModelParameters,
+    ValidationError,
+    _ensure_finite_result,
+    resolve_levy,
+)
 
 
 def clip01(value: float) -> float:
@@ -30,7 +35,7 @@ def private_marginal_at(
     depend on alpha_i, so the derivative is independent of rivals' actions.
     Positive k makes profit strictly concave in alpha_i.
     """
-    levy = params.tau if tau is None else float(tau)
+    levy = resolve_levy(params, tau)
     return params.L * (
         params.s - levy - params.ell / params.N - params.k * alpha_i
     )
@@ -56,20 +61,9 @@ def untaxed_nash_rate(params: ModelParameters) -> float:
     return _clipped_root(params.s - params.ell / params.N, params.k)
 
 
-def _validate_tau(tau: float) -> float:
-    if isinstance(tau, bool) or not isinstance(tau, (int, float)):
-        raise ValidationError("tau must be a non-negative real number")
-    value = float(tau)
-    if math.isnan(value) or math.isinf(value):
-        raise ValidationError("tau must be finite")
-    if value < 0:
-        raise ValidationError(f"tau must be non-negative; got {value}")
-    return value
-
-
 def taxed_nash_rate(params: ModelParameters, tau: float | None = None) -> float:
     """Symmetric Nash under levy tau: clip((s - tau - ell/N) / k, 0, 1)."""
-    levy = params.tau if tau is None else _validate_tau(tau)
+    levy = resolve_levy(params, tau)
     return _clipped_root(params.s - levy - params.ell / params.N, params.k)
 
 
@@ -112,7 +106,7 @@ def best_response_from_margins(
     d1 = private_marginal_at(params, 1.0, tau=tau)
     if d1 >= 0.0:
         return 1.0
-    levy = params.tau if tau is None else float(tau)
+    levy = resolve_levy(params, tau)
     return _clipped_root(params.s - levy - params.ell / params.N, params.k)
 
 
@@ -162,7 +156,7 @@ def evaluate_private_payoff_grid(
     """Evaluate a unilateral private payoff grid with rivals fixed."""
     from .accounting import unilateral_operating_profit
 
-    levy = params.tau if tau is None else float(tau)
+    levy = resolve_levy(params, tau)
     out: list[tuple[float, float]] = []
     for alpha in candidates:
         a = clip01(float(alpha))

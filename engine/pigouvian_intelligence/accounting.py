@@ -5,8 +5,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from .parameters import ModelParameters, ValidationError, _ensure_finite_result
-from .solutions import clip01
+from .parameters import (
+    ModelParameters,
+    ValidationError,
+    _ensure_finite_result,
+    resolve_levy,
+)
 
 
 def validate_rate(name: str, alpha: float) -> float:
@@ -109,9 +113,7 @@ def operating_profit_from_baseline(
 
 def levy_payment(params: ModelParameters, alpha_i: float, tau: float | None = None) -> float:
     alpha_i = validate_rate("alpha_i", alpha_i)
-    levy = params.tau if tau is None else float(tau)
-    if levy < 0:
-        raise ValidationError(f"tau must be non-negative; got {levy}")
+    levy = resolve_levy(params, tau)
     value = levy * params.L * alpha_i
     return _ensure_finite_result("levy_payment", value)
 
@@ -137,9 +139,7 @@ def sector_accounts(
 ) -> SectorAccounts:
     """Symmetric accounting. Does not allocate an array of length N."""
     alpha = validate_rate("alpha", alpha)
-    levy = params.tau if tau is None else float(tau)
-    if levy < 0:
-        raise ValidationError(f"tau must be non-negative; got {levy}")
+    levy = resolve_levy(params, tau)
 
     alpha_bar = alpha
     wi = worker_income(params, alpha_bar)

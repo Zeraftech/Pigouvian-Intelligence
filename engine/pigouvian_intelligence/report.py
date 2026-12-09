@@ -14,7 +14,7 @@ from .accounting import (
     unilateral_operating_profit,
     validate_rate,
 )
-from .parameters import ModelParameters, ValidationError
+from .parameters import ModelParameters, ValidationError, resolve_levy
 from .solutions import (
     automation_gap,
     cooperative_rate,
@@ -122,7 +122,7 @@ def evaluate_allocation(
     name: str = "custom",
 ) -> AllocationReport:
     """Evaluate a specified symmetric automation rate."""
-    levy = params.tau if tau is None else float(tau)
+    levy = resolve_levy(params, tau)
     accounts = sector_accounts(params, alpha, tau=levy)
     return AllocationReport.from_accounts(name, accounts, levy_rate=levy)
 
@@ -142,9 +142,7 @@ def evaluate_unilateral_deviation(
     """
     alpha_i = validate_rate("alpha_i", alpha_i)
     rival_rate = validate_rate("rival_rate", rival_rate)
-    levy = params.tau if tau is None else float(tau)
-    if levy < 0:
-        raise ValidationError(f"tau must be non-negative; got {levy}")
+    levy = resolve_levy(params, tau)
     if isinstance(fixed_rebate, bool) or not isinstance(fixed_rebate, (int, float)):
         raise ValidationError("fixed_rebate must be a real number")
     alpha_bar = unilateral_alpha_bar(params, alpha_i, rival_rate)
@@ -176,9 +174,7 @@ def compare_allocations(
     3. Cooperation — before-levy operating profit at the cooperative rate.
     4. Nash under the chosen levy (defaults to ``params.tau``).
     """
-    levy = params.tau if tau is None else float(tau)
-    if levy < 0:
-        raise ValidationError(f"tau must be non-negative; got {levy}")
+    levy = resolve_levy(params, tau)
 
     alpha_zero = 0.0
     alpha_ne = untaxed_nash_rate(params)
