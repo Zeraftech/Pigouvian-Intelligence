@@ -21,7 +21,7 @@ const rows: {
   },
   {
     key: "firmProfitAfterLevy",
-    label: "Firm profit after levy",
+    label: "Aggregate firm profit after levy",
     format: formatGbp,
   },
   {

@@ -2,6 +2,7 @@ import type {
   ActiveComparison,
   ControlSpec,
   GridPoint,
+  ReplacementBenchmark,
   UkSimulatorExport,
 } from "@/lib/simulator/types";
 
@@ -25,6 +26,16 @@ export function findGridPoint(
   );
 }
 
+export function findReplacementBenchmark(
+  exportData: UkSimulatorExport,
+  incomeReplacementShare: number,
+): ReplacementBenchmark | undefined {
+  const benchmarks = exportData.replacementBenchmarks ?? [];
+  return benchmarks.find(
+    (entry) => entry.incomeReplacementShare === incomeReplacementShare,
+  );
+}
+
 export function buildComparison(
   exportData: UkSimulatorExport,
   levyPerAutomatedPosition: number,
@@ -43,11 +54,51 @@ export function buildComparison(
     return null;
   }
 
+  const benchmark = findReplacementBenchmark(exportData, replacement);
+
   return {
     levyPerAutomatedPosition: levy,
     incomeReplacementShare: replacement,
     noLevy: point.scenarios.noLevy,
     withLevy: point.scenarios.withLevy,
+    cooperativePositionsDisplaced:
+      benchmark?.cooperativePositionsDisplaced ?? null,
+    cooperativeOperatingProfitAggregate:
+      benchmark?.cooperativeOperatingProfitAggregate ?? null,
+    levySource: "grid",
+  };
+}
+
+/** Exact precomputed corrective outcome for the selected income replacement. */
+export function buildCorrectiveComparison(
+  exportData: UkSimulatorExport,
+  incomeReplacementShare: number,
+): ActiveComparison | null {
+  const replacement = snapToGrid(
+    incomeReplacementShare,
+    exportData.controls.incomeReplacementShare,
+  );
+  const benchmark = findReplacementBenchmark(exportData, replacement);
+  const zeroLevy = findGridPoint(exportData.grid, 0, replacement);
+  if (!benchmark || !zeroLevy) {
+    return null;
+  }
+
+  return {
+    levyPerAutomatedPosition: benchmark.correctiveLevyPerAutomatedPosition,
+    incomeReplacementShare: replacement,
+    noLevy: zeroLevy.scenarios.noLevy,
+    withLevy: {
+      positionsDisplaced: benchmark.taxedAtCorrective.positionsDisplaced,
+      workerIncomeIncludingReplacement:
+        benchmark.taxedAtCorrective.workerIncomeIncludingReplacement,
+      firmProfitAfterLevy: benchmark.taxedAtCorrective.firmProfitAfterLevy,
+      grossLevyReceipts: benchmark.taxedAtCorrective.grossLevyReceipts,
+    },
+    cooperativePositionsDisplaced: benchmark.cooperativePositionsDisplaced,
+    cooperativeOperatingProfitAggregate:
+      benchmark.cooperativeOperatingProfitAggregate,
+    levySource: "corrective",
   };
 }
 

@@ -4,12 +4,25 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { PairedBarChart } from "@/components/simulator/paired-bar-chart";
 import { OutcomeMetrics } from "@/components/simulator/outcome-metrics";
+import { PerHundredInfographic } from "@/components/simulator/per-hundred-infographic";
 import { SimulatorControls } from "@/components/simulator/simulator-controls";
+import {
+  automationRateFromPositions,
+  formatGbp,
+  formatLevyControl,
+  formatShare,
+  totalStartingPositions,
+} from "@/lib/simulator/format";
 import {
   loadSimulatorExport,
   loadSimulatorManifest,
 } from "@/lib/simulator/load-export";
-import { buildComparison, snapToGrid } from "@/lib/simulator/lookup";
+import {
+  buildComparison,
+  buildCorrectiveComparison,
+  findReplacementBenchmark,
+  snapToGrid,
+} from "@/lib/simulator/lookup";
 import type {
   ActiveComparison,
   UkSimulatorExport,
@@ -26,6 +39,7 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
   const [exportData, setExportData] = useState<UkSimulatorExport | null>(null);
   const [levyValue, setLevyValue] = useState(0);
   const [replacementValue, setReplacementValue] = useState(0);
+  const [correctiveMode, setCorrectiveMode] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -61,6 +75,7 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
         setExportData(nextExport);
         setLevyValue(nextExport.controls.levyPerAutomatedPosition.default);
         setReplacementValue(nextExport.controls.incomeReplacementShare.default);
+        setCorrectiveMode(false);
         setLoadState("ready");
       } catch {
         if (cancelled) return;
@@ -77,8 +92,11 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
 
   const comparison: ActiveComparison | null = useMemo(() => {
     if (!exportData) return null;
+    if (correctiveMode) {
+      return buildCorrectiveComparison(exportData, replacementValue);
+    }
     return buildComparison(exportData, levyValue, replacementValue);
-  }, [exportData, levyValue, replacementValue]);
+  }, [exportData, levyValue, replacementValue, correctiveMode]);
 
   if (loadState === "loading") {
     return (
@@ -122,9 +140,35 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
 
   const levyControl = exportData.controls.levyPerAutomatedPosition;
   const replacementControl = exportData.controls.incomeReplacementShare;
+  const activeBenchmark = findReplacementBenchmark(
+    exportData,
+    snapToGrid(replacementValue, replacementControl),
+  );
+  const selectedLevy =
+    comparison?.levyPerAutomatedPosition ??
+    (correctiveMode
+      ? (activeBenchmark?.correctiveLevyPerAutomatedPosition ?? levyValue)
+      : levyValue);
+
+  const startingPositions = totalStartingPositions(exportData.parameters);
+  const noLevyRate =
+    comparison == null || startingPositions == null
+      ? null
+      : automationRateFromPositions(
+          comparison.noLevy.positionsDisplaced,
+          startingPositions,
+        );
+  const withLevyRate =
+    comparison == null || startingPositions == null
+      ? null
+      : automationRateFromPositions(
+          comparison.withLevy.positionsDisplaced,
+          startingPositions,
+        );
 
   function handleLevyChange(value: number) {
     startTransition(() => {
+      setCorrectiveMode(false);
       setLevyValue(snapToGrid(value, levyControl));
     });
   }
@@ -137,8 +181,29 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
 
   function handleReset() {
     startTransition(() => {
+      setCorrectiveMode(false);
       setLevyValue(levyControl.default);
       setReplacementValue(replacementControl.default);
+    });
+  }
+
+  function handleUseCorrectiveLevy() {
+    const data = exportData;
+    if (!data) return;
+    startTransition(() => {
+      const benchmark = findReplacementBenchmark(
+        data,
+        snapToGrid(replacementValue, replacementControl),
+      );
+      if (benchmark) {
+        setLevyValue(
+          snapToGrid(
+            benchmark.correctiveLevyPerAutomatedPosition,
+            levyControl,
+          ),
+        );
+      }
+      setCorrectiveMode(true);
     });
   }
 
@@ -148,11 +213,12 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
         <p className="synthetic-banner" role="status">
           {exportData.assumptions.headline}
           <span>
-            Illustrative UK sector · not a forecast of a named industry
+            This scenario uses synthetic inputs · not a UK forecast or proposed
+            tax rate
           </span>
         </p>
         <p className="units-chip" aria-label="Units">
-          Units: £ annual · gross positions
+          Units: £ annual · 2026 prices · gross positions
         </p>
       </div>
 
@@ -162,19 +228,10 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
           UK Automation Policy Simulator
         </h1>
         <p className="section-copy">
-          Compare <strong>No new levy</strong> with <strong>With a levy</strong>{" "}
-          for an illustrative UK sector. Set the annual levy per automated
-          position and the share of displaced worker income replaced. Income
-          replacement stays the same under both policies so the chart isolates
-          the levy.
-        </p>
-        <p className="section-copy">
-          Results for {exportData.sector.label}. Export{" "}
-          <code>{exportData.version}</code>
-          {exportData.validatedAt
-            ? ` · validated ${new Date(exportData.validatedAt).toLocaleDateString("en-GB")}`
-            : null}
-          .
+          Change the annual levy and compare how many positions firms would
+          automate in an illustrative UK sector, with and without that levy.
+          Income replacement stays the same under both policies so the chart
+          isolates the levy effect.
         </p>
       </header>
 
@@ -185,17 +242,53 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             replacementControl={replacementControl}
             levyValue={levyValue}
             replacementValue={replacementValue}
+            selectedLevyDisplay={selectedLevy}
+            correctiveMode={correctiveMode}
+            correctiveLevy={
+              activeBenchmark?.correctiveLevyPerAutomatedPosition ?? null
+            }
             onLevyChange={handleLevyChange}
             onReplacementChange={handleReplacementChange}
             onReset={handleReset}
+            onUseCorrectiveLevy={handleUseCorrectiveLevy}
           />
 
           <details className="methodology-disclosure">
-            <summary>Methodology</summary>
+            <summary>How the model works</summary>
             <p>{exportData.methodology.summary}</p>
-            {exportData.methodology.details ? (
-              <p>{exportData.methodology.details}</p>
-            ) : null}
+            <p>{exportData.methodology.details}</p>
+            <p>
+              Both policy outcomes are precomputed Nash equilibria from the
+              Phase 1 offline engine. Export <code>{exportData.version}</code>
+              {exportData.validatedAt
+                ? ` · validated ${new Date(exportData.validatedAt).toLocaleDateString("en-GB")}`
+                : null}
+              .
+            </p>
+            <p>
+              A corrective levy can match the cooperative allocation while firms
+              still pay the levy. Matching cooperative displacement therefore
+              does not by itself restore cooperative operating profit; a separate
+              fixed rebate would be needed for that accounting identity
+              {comparison?.cooperativeOperatingProfitAggregate == null
+                ? "."
+                : ` (cooperative operating profit here is ${formatGbp(comparison.cooperativeOperatingProfitAggregate)} aggregate before levy).`}
+            </p>
+            <p>
+              Source:{" "}
+              <a
+                href={
+                  exportData.source?.url ??
+                  "https://arxiv.org/abs/2603.20617v4"
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                The AI Layoff Trap (
+                {exportData.source?.arxiv ?? "arXiv:2603.20617v4"})
+              </a>
+              .
+            </p>
             {exportData.assumptions.items.length ? (
               <ul>
                 {exportData.assumptions.items.map((item) => (
@@ -204,12 +297,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
               </ul>
             ) : null}
           </details>
-
-          {contactHref ? (
-            <a className="button button-accent discuss-pilot" href={contactHref}>
-              Discuss a pilot
-            </a>
-          ) : null}
         </aside>
 
         <section
@@ -224,14 +311,37 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             <p className="sim-sector-label">{exportData.sector.description}</p>
           </div>
 
+          <p className="sim-active-settings" aria-live="polite">
+            Income replacement {formatShare(replacementValue)} · selected levy{" "}
+            {formatLevyControl(selectedLevy)}
+            {correctiveMode ? " (corrective levy applied)" : ""}.
+          </p>
+
           <div className="scenario-strip" aria-hidden="true">
             <span className="scenario-pill scenario-pill-no">No new levy</span>
             <span className="scenario-pill scenario-pill-yes">With a levy</span>
+            <span className="scenario-pill scenario-pill-coop">
+              Cooperative benchmark
+            </span>
           </div>
+
+          <PerHundredInfographic
+            noLevyRate={noLevyRate}
+            withLevyRate={withLevyRate}
+            noLevyPositions={comparison?.noLevy.positionsDisplaced ?? null}
+            withLevyPositions={comparison?.withLevy.positionsDisplaced ?? null}
+            levyPerAutomatedPosition={
+              comparison?.levyPerAutomatedPosition ?? null
+            }
+            cooperativePositionsDisplaced={
+              comparison?.cooperativePositionsDisplaced ?? null
+            }
+          />
 
           <PairedBarChart
             noLevyValue={comparison?.noLevy.positionsDisplaced ?? null}
             withLevyValue={comparison?.withLevy.positionsDisplaced ?? null}
+            cooperativeValue={comparison?.cooperativePositionsDisplaced ?? null}
             unitLabel="gross positions"
           />
 
@@ -255,11 +365,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
           browser-only.
         </p>
         <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-          {contactHref ? (
-            <a className="button button-ghost" href={contactHref}>
-              Discuss a pilot
-            </a>
-          ) : null}
           <Link className="button button-ghost" href="/">
             Back to home
           </Link>

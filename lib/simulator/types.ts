@@ -31,6 +31,20 @@ export type ControlSpec = {
   default: number;
 };
 
+export type TaxedCorrectiveOutcomes = ScenarioOutcomes & {
+  automationRate: number;
+};
+
+export type ReplacementBenchmark = {
+  incomeReplacementShare: number;
+  untaxedAutomationRate: number;
+  cooperativeAutomationRate: number;
+  cooperativePositionsDisplaced: number;
+  cooperativeOperatingProfitAggregate: number;
+  correctiveLevyPerAutomatedPosition: number;
+  taxedAtCorrective: TaxedCorrectiveOutcomes;
+};
+
 export type UkSimulatorExport = {
   version: string;
   status: SimulatorStatus;
@@ -39,6 +53,15 @@ export type UkSimulatorExport = {
     name: string;
     revision?: string;
     checksPassed: boolean;
+  };
+  source?: {
+    paper: string;
+    arxiv: string;
+    url: string;
+    modelVersion: string;
+    priceYear: number;
+    currency: "GBP";
+    period: string;
   };
   sector: {
     id: string;
@@ -50,7 +73,9 @@ export type UkSimulatorExport = {
     currencySymbol: "£";
     positionsLabel: string;
     periodLabel: string;
+    priceYear?: number;
   };
+  parameters?: Record<string, number | string>;
   assumptions: {
     synthetic: true;
     headline: string;
@@ -64,6 +89,8 @@ export type UkSimulatorExport = {
     levyPerAutomatedPosition: ControlSpec;
     incomeReplacementShare: ControlSpec;
   };
+  /** Exact cooperative / corrective outcomes per income-replacement setting. */
+  replacementBenchmarks?: ReplacementBenchmark[];
   grid: GridPoint[];
 };
 
@@ -79,4 +106,7 @@ export type ActiveComparison = {
   incomeReplacementShare: number;
   noLevy: ScenarioOutcomes;
   withLevy: ScenarioOutcomes;
+  cooperativePositionsDisplaced: number | null;
+  cooperativeOperatingProfitAggregate: number | null;
+  levySource: "grid" | "corrective";
 };
