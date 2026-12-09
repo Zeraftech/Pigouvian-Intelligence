@@ -824,19 +824,11 @@ a {
   gap: 0.55rem;
 }
 
-.sim-active-settings,
-.sim-corrective-summary {
+.sim-active-settings {
   margin: 0 0 0.85rem;
   color: var(--ink-soft);
   font-size: 0.95rem;
   line-height: 1.45;
-}
-
-.sim-corrective-summary {
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
 }
 
 .button.is-applied,
@@ -851,11 +843,6 @@ a {
 .coop-marker-line {
   stroke: var(--ink);
   stroke-width: 1.5;
-}
-
-.bar-value-inside {
-  fill: #ffffff;
-  font-weight: 700;
 }
 
 .swatch-coop {
@@ -957,6 +944,14 @@ a {
   font-weight: 600;
 }
 
+.per-hundred-takeaway p {
+  margin: 0;
+}
+
+.per-hundred-takeaway p + p {
+  margin-top: 0.25rem;
+}
+
 .per-hundred-pending {
   margin: 0;
   color: var(--ink-soft);
@@ -1010,6 +1005,10 @@ a {
 .chart-pending-label {
   fill: var(--ink);
   font-size: 12px;
+}
+
+.bar-value {
+  font-weight: 700;
 }
 
 .chart-pending-label {

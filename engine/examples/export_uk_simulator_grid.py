@@ -206,9 +206,9 @@ def build_export(*, validated_at: str | None = None) -> dict:
             "id": "illustrative-uk-sector-synthetic",
             "label": "Illustrative UK sector · synthetic assumptions",
             "description": (
-                "A single synthetic UK sector calibrated to the Phase 1 "
-                "mathematical benchmark. Not a forecast of a named industry "
-                "and not a proposed tax rate."
+                "A single synthetic UK sector that uses the Phase 1 "
+                "synthetic benchmark assumptions. Not a forecast of a named "
+                "industry and not a proposed tax rate."
             ),
         },
         "units": {

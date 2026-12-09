@@ -8309,7 +8309,7 @@
     }
   ],
   "sector": {
-    "description": "A single synthetic UK sector calibrated to the Phase 1 mathematical benchmark. Not a forecast of a named industry and not a proposed tax rate.",
+    "description": "A single synthetic UK sector that uses the Phase 1 synthetic benchmark assumptions. Not a forecast of a named industry and not a proposed tax rate.",
     "id": "illustrative-uk-sector-synthetic",
     "label": "Illustrative UK sector \u00b7 synthetic assumptions"
   },

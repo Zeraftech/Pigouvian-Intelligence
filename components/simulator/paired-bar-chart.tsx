@@ -19,25 +19,17 @@ function barTopY(
   return chartBottom - (value / max) * chartHeight;
 }
 
-/** Prefer a label above the bar; if it would collide with the plot top or a
- * nearby marker, place the label inside the bar instead. */
-function labelPlacement(
+/** Always place value labels above the bars with reserved headroom so they
+ * stay readable even when a bar meets the cooperative marker. */
+function labelAboveY(
   value: number,
   max: number,
-  chartTop: number,
   chartBottom: number,
   chartHeight: number,
-  nearbyMarkerY: number | null,
-): { y: number; inside: boolean } {
+  labelBaseline: number,
+): number {
   const top = barTopY(value, max, chartBottom, chartHeight);
-  const above = top - 12;
-  const collidesTop = above < chartTop + 4;
-  const collidesMarker =
-    nearbyMarkerY != null && Math.abs(above - nearbyMarkerY) < 10;
-  if (collidesTop || collidesMarker) {
-    return { y: top + 16, inside: true };
-  }
-  return { y: above, inside: false };
+  return Math.min(top - 10, labelBaseline);
 }
 
 export function PairedBarChart({
@@ -51,37 +43,15 @@ export function PairedBarChart({
     (value): value is number => typeof value === "number",
   );
   const max = values.length ? Math.max(...values, 1) : 1;
-  const chartTop = 20;
-  const chartBottom = 168;
+  const chartTop = 36;
+  const chartBottom = 176;
   const chartHeight = chartBottom - chartTop;
+  const labelBaseline = 18;
 
   const coopY =
     cooperativeValue == null
       ? null
       : barTopY(cooperativeValue, max, chartBottom, chartHeight);
-
-  const noLevyLabel =
-    noLevyValue == null
-      ? null
-      : labelPlacement(
-          noLevyValue,
-          max,
-          chartTop,
-          chartBottom,
-          chartHeight,
-          coopY,
-        );
-  const withLevyLabel =
-    withLevyValue == null
-      ? null
-      : labelPlacement(
-          withLevyValue,
-          max,
-          chartTop,
-          chartBottom,
-          chartHeight,
-          coopY,
-        );
 
   return (
     <figure className="paired-chart" aria-labelledby="positions-chart-title">
@@ -91,7 +61,7 @@ export function PairedBarChart({
       </figcaption>
       <svg
         className="paired-chart-svg"
-        viewBox="0 0 400 210"
+        viewBox="0 0 400 220"
         role="img"
         aria-label={
           pending || noLevyValue == null || withLevyValue == null
@@ -126,7 +96,7 @@ export function PairedBarChart({
         {pending || noLevyValue == null || withLevyValue == null ? (
           <text
             x="200"
-            y="100"
+            y="110"
             textAnchor="middle"
             className="chart-pending-label"
           >
@@ -162,32 +132,38 @@ export function PairedBarChart({
             />
             <text
               x="145"
-              y={noLevyLabel!.y}
+              y={labelAboveY(
+                noLevyValue,
+                max,
+                chartBottom,
+                chartHeight,
+                labelBaseline,
+              )}
               textAnchor="middle"
-              className={
-                noLevyLabel!.inside ? "bar-value bar-value-inside" : "bar-value"
-              }
+              className="bar-value"
             >
               {formatPositions(noLevyValue)}
             </text>
             <text
               x="255"
-              y={withLevyLabel!.y}
+              y={labelAboveY(
+                withLevyValue,
+                max,
+                chartBottom,
+                chartHeight,
+                labelBaseline,
+              )}
               textAnchor="middle"
-              className={
-                withLevyLabel!.inside
-                  ? "bar-value bar-value-inside"
-                  : "bar-value"
-              }
+              className="bar-value"
             >
               {formatPositions(withLevyValue)}
             </text>
           </>
         )}
-        <text x="145" y="192" textAnchor="middle" className="bar-axis-label">
+        <text x="145" y="200" textAnchor="middle" className="bar-axis-label">
           No new levy
         </text>
-        <text x="255" y="192" textAnchor="middle" className="bar-axis-label">
+        <text x="255" y="200" textAnchor="middle" className="bar-axis-label">
           With a levy
         </text>
       </svg>

@@ -11,25 +11,47 @@ type PerHundredInfographicProps = {
   noLevyPositions: number | null;
   withLevyPositions: number | null;
   levyPerAutomatedPosition: number | null;
+  cooperativePositionsDisplaced?: number | null;
   pending?: boolean;
 };
 
-function takeawayText(
+function matchesCooperative(
+  withLevyPositions: number,
+  cooperativePositions: number | null | undefined,
+): boolean {
+  if (cooperativePositions == null) return false;
+  return Math.abs(withLevyPositions - cooperativePositions) <= 1e-6;
+}
+
+function takeawayLines(
   levy: number,
   noLevyPositions: number,
   withLevyPositions: number,
-): string {
+  cooperativePositions: number | null | undefined,
+): string[] {
+  const lines: string[] = [];
   if (levy === 0) {
-    return "Both scenarios show the same displacement at £0.";
+    lines.push("Both scenarios show the same displacement at £0.");
+  } else {
+    const difference = noLevyPositions - withLevyPositions;
+    if (difference === 0) {
+      lines.push(
+        "Both scenarios show the same sector-wide displacement at this levy.",
+      );
+    } else if (difference > 0) {
+      lines.push(
+        `${formatPositions(difference)} fewer positions displaced across the illustrative sector.`,
+      );
+    } else {
+      lines.push(
+        `${formatPositions(-difference)} more positions displaced across the illustrative sector.`,
+      );
+    }
   }
-  const difference = noLevyPositions - withLevyPositions;
-  if (difference === 0) {
-    return "Both scenarios show the same sector-wide displacement at this levy.";
+  if (matchesCooperative(withLevyPositions, cooperativePositions)) {
+    lines.push("Matches the cooperative benchmark");
   }
-  if (difference > 0) {
-    return `${formatPositions(difference)} fewer positions displaced across the illustrative sector.`;
-  }
-  return `${formatPositions(-difference)} more positions displaced across the illustrative sector.`;
+  return lines;
 }
 
 function StripRow({
@@ -67,6 +89,7 @@ export function PerHundredInfographic({
   noLevyPositions,
   withLevyPositions,
   levyPerAutomatedPosition,
+  cooperativePositionsDisplaced = null,
   pending = false,
 }: PerHundredInfographicProps) {
   const ready =
@@ -77,6 +100,15 @@ export function PerHundredInfographic({
     withLevyPositions != null &&
     levyPerAutomatedPosition != null;
 
+  const takeaway = ready
+    ? takeawayLines(
+        levyPerAutomatedPosition,
+        noLevyPositions,
+        withLevyPositions,
+        cooperativePositionsDisplaced,
+      )
+    : [];
+
   return (
     <div className="per-hundred" aria-labelledby="per-hundred-heading">
       <h3 id="per-hundred-heading" className="per-hundred-title">
@@ -85,24 +117,18 @@ export function PerHundredInfographic({
       {ready ? (
         <>
           <div className="per-hundred-rows">
-            <StripRow
-              label="No new levy"
-              rate={noLevyRate}
-              tone="no-levy"
-            />
+            <StripRow label="No new levy" rate={noLevyRate} tone="no-levy" />
             <StripRow
               label="With a levy"
               rate={withLevyRate}
               tone="with-levy"
             />
           </div>
-          <p className="per-hundred-takeaway" aria-live="polite">
-            {takeawayText(
-              levyPerAutomatedPosition,
-              noLevyPositions,
-              withLevyPositions,
-            )}
-          </p>
+          <div className="per-hundred-takeaway" aria-live="polite">
+            {takeaway.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
         </>
       ) : (
         <p className="per-hundred-pending">

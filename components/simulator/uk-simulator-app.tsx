@@ -10,7 +10,6 @@ import {
   automationRateFromPositions,
   formatGbp,
   formatLevyControl,
-  formatPositions,
   formatShare,
   totalStartingPositions,
 } from "@/lib/simulator/format";
@@ -151,11 +150,6 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
       ? (activeBenchmark?.correctiveLevyPerAutomatedPosition ?? levyValue)
       : levyValue);
 
-  const displacementChange =
-    comparison == null
-      ? null
-      : comparison.noLevy.positionsDisplaced -
-        comparison.withLevy.positionsDisplaced;
   const startingPositions = totalStartingPositions(exportData.parameters);
   const noLevyRate =
     comparison == null || startingPositions == null
@@ -317,25 +311,11 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             <p className="sim-sector-label">{exportData.sector.description}</p>
           </div>
 
-          {correctiveMode && comparison && displacementChange != null ? (
-            <p className="sim-corrective-summary" role="status">
-              Corrective levy applied at{" "}
-              {formatLevyControl(selectedLevy)} per automated position per year
-              with {formatShare(replacementValue)} income replacement. Gross
-              positions displaced fall by{" "}
-              {formatPositions(Math.abs(displacementChange))}
-              {displacementChange >= 0 ? "" : " (an increase)"} versus No new
-              levy
-              {comparison.cooperativePositionsDisplaced == null
-                ? "."
-                : `, matching the cooperative benchmark of ${formatPositions(comparison.cooperativePositionsDisplaced)}.`}
-            </p>
-          ) : (
-            <p className="sim-active-settings" aria-live="polite">
-              Income replacement {formatShare(replacementValue)} · selected levy{" "}
-              {formatLevyControl(selectedLevy)}.
-            </p>
-          )}
+          <p className="sim-active-settings" aria-live="polite">
+            Income replacement {formatShare(replacementValue)} · selected levy{" "}
+            {formatLevyControl(selectedLevy)}
+            {correctiveMode ? " (corrective levy applied)" : ""}.
+          </p>
 
           <div className="scenario-strip" aria-hidden="true">
             <span className="scenario-pill scenario-pill-no">No new levy</span>
@@ -352,6 +332,9 @@ export function UkSimulatorApp({ contactHref }: UkSimulatorAppProps) {
             withLevyPositions={comparison?.withLevy.positionsDisplaced ?? null}
             levyPerAutomatedPosition={
               comparison?.levyPerAutomatedPosition ?? null
+            }
+            cooperativePositionsDisplaced={
+              comparison?.cooperativePositionsDisplaced ?? null
             }
           />
 
